@@ -115,7 +115,7 @@ Copy this repository into your NanoClaw `templates/` folder as `templates/publis
 ncl groups create --template publishbuddy --name "PublishBuddy"
 ```
 
-NanoClaw keeps credentials in its own vault. It asks for a PublishBuddy API key the first time the agent calls the server. Create one in PublishBuddy under **User Settings > Developers**.
+NanoClaw keeps credentials in its own vault. It asks for a PublishBuddy API key the first time the agent calls the server. Create one in PublishBuddy under **Account settings > Developers** (click the workspace name in the left menu). Leave out the `X-Workspace-Id` header so the agent can reach every workspace.
 
 - Status: follows the vendor's docs. Not tested by us yet.
 - Vendor page: https://docs.nanoclaw.dev/templates/using-templates
@@ -149,10 +149,10 @@ Add a remote MCP server with the address above and sign in when the browser open
 ## What this plugin connects to
 
 - **One host:** `api.publishbuddy.com`. The MCP server and the file upload address both live there.
-- **Sign-in:** OAuth in your browser. You pick the workspace the agent works in, or tick the box that covers all your workspaces. No password or key is stored in this repository.
+- **Sign-in:** OAuth in your browser. The agent covers all your workspaces by default and works out each request's workspace from the account it's about. You pick a default workspace for requests that name no account, or untick the box to keep the agent to one workspace. No password or key is stored in this repository.
 - **Files from your computer:** the agent asks the server for a short-lived upload address and sends the file there with `curl`. It sends only the files you name.
 - **Nothing runs on install.** This repository has no scripts and no hooks.
-- **Disconnect** at any time in PublishBuddy under **User Settings > Developers > Connected apps**.
+- **Disconnect** at any time in PublishBuddy under **Account settings > Developers > Connected apps** (click the workspace name in the left menu).
 
 ## Permissions
 

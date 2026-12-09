@@ -51,7 +51,11 @@ To change a draft or a waiting post, use `update_post`. Only what you send chang
 
 - Send every time with an offset, such as `2026-12-01T09:00:00+00:00`. A time without one is read in the workspace owner's timezone.
 - Date ranges in `list_posts` are calendar days (`YYYY-MM-DD`) in the user's timezone.
-- Each call works in one workspace: the one picked when the app was connected. An app connected to all workspaces takes `workspace_id` on every tool. When the user names a client or brand, find its id with `list_workspaces` and pass it on every call for that client. If it isn't clear which workspace they mean, ask. Each answer names the workspace it acted in, so check it.
+- Each social account belongs to one workspace. A connection to all workspaces (the default when the user signs in) works out the workspace from the ids you send: a call about an account, post or file runs where that account, post or file lives. `list_profiles` lists the accounts of every workspace, each tagged with its workspace, so find a client's accounts there and pass their ids.
+- A call with no ids (an overview, analytics for all accounts, the media library, an upload) runs in the default workspace. When the user names a client for one of those, find its id with `list_workspaces` and pass it as `workspace_id`. If it isn't clear which client they mean, ask.
+- One call, one workspace. Ids from two workspaces are refused and nothing changes: make one call per workspace. A post's media has to be in the library of the workspace its accounts are in, so upload with `workspace_id` when the file is for another client.
+- A connection allowed in one workspace works only there. If the user asks about an account in another one, tell them to connect again with all workspaces ticked.
+- Each answer names the workspace it acted in, so check it.
 
 ## Per-network settings
 
