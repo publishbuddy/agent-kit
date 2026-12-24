@@ -43,28 +43,28 @@ Open **Customize > Plugins**, choose **Add > Add marketplace** and enter `publis
 - Status: follows the vendor's docs. Not tested by us yet.
 - Vendor page: https://claude.com/docs/plugins/overview
 
-### Cursor
+### Grok Build desktop app (formerly Cursor)
 
-Open **Customize**, find PublishBuddy and select **Install**. Sign in to PublishBuddy when Cursor asks.
+Open **Customize**, find PublishBuddy and select **Install**. Sign in to PublishBuddy when Grok Build asks.
 
-- Status: not live yet. PublishBuddy isn't in the Cursor Marketplace yet.
-- Vendor pages: https://cursor.com/docs/plugins and https://cursor.com/docs/reference/plugins
+- Status: not live yet. PublishBuddy isn't in the Grok Build Marketplace yet.
+- Vendor pages: https://docs.grok.com/build/agents-window/plugins and https://docs.grok.com/build/agents-window/reference/plugins
 
-To try it before the listing, copy this folder to `~/.cursor/plugins/local/publishbuddy` and reload the window. That route follows Cursor's docs, and we haven't tested it yet.
+To try it before the listing, copy this folder to `~/.cursor/plugins/local/publishbuddy` (the folder kept its old name) and reload the window. That route follows Grok Build's docs, and we haven't tested it yet.
 
 ### Grok Bot
 
-Grok Bot's **Connect apps** catalog carries Cursor Marketplace plugins, so PublishBuddy shows up there after the Cursor listing.
+Grok Bot's **Connect apps** catalog carries Grok Build Marketplace plugins, so PublishBuddy shows up there after the Grok Build listing.
 
-- Status: not live yet. It needs the Cursor Marketplace listing first.
-- Vendor pages: https://docs.x.ai/grok-bot/computer-and-apps and https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json
+- Status: not live yet. It needs the Grok Build Marketplace listing first.
+- Vendor pages: https://docs.grok.com/grok-bot/computer-and-apps and https://github.com/cursor/plugins/blob/main/schemas/plugin.schema.json
 
-### Grok Build
+### Grok Build in the terminal
 
-Grok Build reads Claude Code marketplaces and plugins as they are. Add this repository with `grok plugin marketplace add` (run it with `--help` for the argument form), then install PublishBuddy from the Marketplace tab that `/plugins` opens.
+The terminal version of Grok Build reads Claude Code marketplaces and plugins as they are. Add this repository with `grok plugin marketplace add` (run it with `--help` for the argument form), then install PublishBuddy from the Marketplace tab that `/plugins` opens.
 
 - Status: follows the vendor's docs. Not tested by us yet.
-- Vendor pages: https://docs.x.ai/build/features/skills-plugins-marketplaces and https://docs.x.ai/build/cli/reference
+- Vendor pages: https://docs.grok.com/build/features/skills-plugins-marketplaces and https://docs.grok.com/build/cli/reference
 
 ### ChatGPT desktop app and Codex
 
@@ -166,16 +166,16 @@ Images, video and caption variations made with PublishBuddy's Studio use AI cred
 
 | File | Read by |
 | --- | --- |
-| `plugin.json`, `mcp.json` | Agent Plugins 1.0.0 clients: Cursor, ChatGPT and Codex, Perplexity Computer, NanoClaw |
-| `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json` | Claude Code, Claude, Cowork, Grok Build |
-| `.cursor-plugin/plugin.json` | Cursor, for the Marketplace listing: display name, logo, category |
+| `plugin.json`, `mcp.json` | Agent Plugins 1.0.0 clients: Grok Build desktop app, ChatGPT and Codex, Perplexity Computer, NanoClaw |
+| `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json` | Claude Code, Claude, Cowork, Grok Build in the terminal |
+| `.cursor-plugin/plugin.json` | Grok Build desktop app, for the Marketplace listing: display name, logo, category |
 | `gemini-extension.json` | Gemini CLI |
 | `kimi.plugin.json` | Kimi Code CLI |
 | `skills/publishbuddy/SKILL.md` | All of them |
 
 ## Maintaining this repository
 
-**Logo files.** One square PNG icon, 512 by 512 pixels, sits in the assets folder. The Cursor and Claude manifests both point at it. No other logo file is required. Two optional extras: a vector (SVG) copy of the mark for sharper listings, and a 1280 by 640 pixel social preview image for the GitHub page.
+**Logo files.** One square PNG icon, 512 by 512 pixels, sits in the assets folder. The Grok Build (`.cursor-plugin`) and Claude manifests both point at it. No other logo file is required. Two optional extras: a vector (SVG) copy of the mark for sharper listings, and a 1280 by 640 pixel social preview image for the GitHub page.
 
 **Version.** The version number is in five files: `plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` and `kimi.plugin.json`. Change all five together. The description is the same sentence in those five files too.
 
@@ -187,7 +187,7 @@ npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false -s plugin.schema.js
 npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false -s mcp.schema.json -d mcp.json
 ```
 
-The two schema files come from https://agent-plugins.org/schemas. Cursor publishes its manifest schema at https://github.com/cursor/plugins/tree/main/schemas.
+The two schema files come from https://agent-plugins.org/schemas. Grok Build publishes its manifest schema at https://github.com/cursor/plugins/tree/main/schemas.
 
 **The skill follows the server.** Tool names, arguments and error codes in the skill come from the live MCP server. When the server's tools change, update the skill.
 
