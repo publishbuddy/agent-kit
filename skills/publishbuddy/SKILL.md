@@ -45,7 +45,7 @@ Never ask the user for an ID. Find accounts with `list_profiles`, posts with `li
    Use `publish_now` only when the user asked to publish right away. In a team that reviews posts, `review_post` with `decision: "submit"` sends a draft for approval instead. `set_queue_times` changes an account's queue slots. It moves posts that already wait in the queue, so ask before you use it.
 9. **Report back.** Say what was scheduled, on which account, and when, with the timezone. Say what's still a draft.
 
-To change a draft or a waiting post, use `update_post`. Only what you send changes. Published posts can't be edited here.
+To change a draft or a waiting post, use `update_post`. Only what you send changes. A scheduled or queued post goes out with your change, so ask the user first, then pass `confirm: true`; an answer with `changed: false` means nothing was changed. Published posts can't be edited here.
 
 ## Times and workspaces
 
