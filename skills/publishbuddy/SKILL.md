@@ -1,6 +1,6 @@
 ---
 name: publishbuddy
-description: "Draft, check and schedule social media posts with the PublishBuddy MCP tools, and report how posts are doing. Use when the user wants to write, plan, schedule, queue, publish, fix or delete posts for their social accounts (Facebook, Instagram, LinkedIn, X, TikTok, YouTube, Threads, Bluesky, Pinterest, Telegram), add pictures or video to a post, see what is scheduled or failed, or read their social analytics. Posts stay drafts until the user says to schedule or publish them."
+description: "Draft, check and schedule social media posts with the PublishBuddy MCP tools, and report how posts are doing. Use when the user wants to write, plan, schedule, queue, publish, fix or delete posts for their social accounts (Facebook, Instagram, LinkedIn, X, TikTok, YouTube, Threads, Bluesky, Pinterest, Telegram, Discord, Slack, Tumblr, Mastodon, WordPress, Dev.to), add pictures or video to a post, make a post repeat, keep post ideas, see what is scheduled or failed, or read their social analytics. Posts stay drafts until the user says to schedule or publish them."
 compatibility: "Needs the PublishBuddy MCP server (https://api.publishbuddy.com/mcp) connected and a PublishBuddy account. Sending files from disk needs a shell with curl."
 ---
 
@@ -15,8 +15,8 @@ PublishBuddy is a social media management tool. Through its MCP server you can r
 - Every post you create is a draft. It stays a draft until the user tells you to schedule or publish it.
 - Before you schedule or publish, show the user the final text, the account, the media and the time. Wait for a clear yes. A yes covers the posts you showed and nothing else.
 - If the user asks you to write and schedule in one go, still show the drafts before you schedule them.
-- `schedule_post` and `publish_now` take `confirm: true`. Send it only after that yes. Without it, most workspaces keep the post as a draft and the answer says `kept_as_draft`. That's the expected result. Tell the user the draft is ready to review. Never add `confirm: true` on your own to get past it.
-- `publish_now` and `delete_post` take two calls. The first changes nothing and returns a preview and a `confirmation_token` that lasts five minutes. Show the preview, get a yes, then call again with the same arguments plus the token.
+- `schedule_post`, `publish_now` and `repeat_post` take `confirm: true`. Send it only after that yes. Without it, most workspaces keep the post as a draft and the answer says `kept_as_draft`. That's the expected result. Tell the user the draft is ready to review. Never add `confirm: true` on your own to get past it.
+- `publish_now` and everything that deletes (`delete_post`, `delete_media`, and the `delete` action of `manage_idea` and `post_note`) take two calls. The first changes nothing and returns a preview and a `confirmation_token` that lasts five minutes. Show the preview, get a yes, then call again with the same arguments plus the token.
 - `review_post` with `decision: "approve"` lets a post publish on its own at its time. Ask first.
 - Publishing can't be undone from PublishBuddy. Deleting can't be undone either.
 
@@ -32,20 +32,22 @@ Never ask the user for an ID. Find accounts with `list_profiles`, posts with `li
 
 1. **See where things stand.** Call `get_workspace_overview`: connected accounts, what's scheduled, failed or waiting for approval, the AI credit balance and the daily post cap. Call `list_profiles` for the `profile_id` of each account and its connection status. If no account is connected, tell the user to connect one in the PublishBuddy app (app.publishbuddy.com) and stop there.
 2. **Read the brand.** `get_brand_kit` (pass `profile_id`) returns the brand's voice, audience, products, keywords and emoji preference. `get_user_preferences` returns the tone and hashtag habits the user saved. Write in that voice. When the user tells you a preference to remember, save it with `save_user_preferences`.
-3. **Read the numbers.** `get_analytics` is free. `report: "top_posts"` shows what worked and `best_times` shows when the audience responds. `hashtags` ranks the tags. Use them to pick the angle and the time.
+3. **Read the numbers.** `get_analytics` is free. `report: "top_posts"` shows what worked and `best_times` shows when the audience responds. `hashtags` ranks the tags, and `recommendations` holds what PublishBuddy suggests changing. Use them to pick the angle and the time.
 4. **Draft.** Write one version per network when the networks differ in length or style. Keep facts to what the user or the brand kit gave you. Don't invent offers, prices, dates, quotes or reviews. Ask.
 5. **Check.** `validate_post` takes the same arguments as `create_post` and saves nothing. It returns `{ valid, errors }`, and each error carries a `fix` and sometimes `candidates` to choose from. Fix every error before you save.
-6. **Save the draft.** `create_post` with `profile_id`, or `profile_ids` for one draft per account (they share a `group_id`). If you have a good time from `best_times`, pass `suggested_publish_at` and a short `suggested_reason`. That only suggests a time the user can accept in the app. It schedules nothing.
+6. **Save the draft.** If the user wants to work from their ideas, read them with `list_ideas` and pass the `idea_id`. `create_post` with `profile_id`, or `profile_ids` for one draft per account (they share a `group_id`). If you have a good time from `best_times`, pass `suggested_publish_at` and a short `suggested_reason`. That only suggests a time the user can accept in the app. It schedules nothing.
 7. **Show and ask.** Give the user each draft: text, account, media, and the time you propose. Ask what to change and whether to schedule.
 8. **Schedule on their yes.** `schedule_post` with `confirm: true` and one `mode`:
    - `at`: a fixed time in `scheduled_at`. Also moves a post that's already scheduled.
    - `queue_top` or `queue_bottom`: the account's queue, which publishes in its next free timeslot. `get_profile_options` with `option: "queue_times"` shows the slots.
    - `unschedule`: back to draft.
 
-   Use `publish_now` only when the user asked to publish right away. In a team that reviews posts, `review_post` with `decision: "submit"` sends a draft for approval instead. `set_queue_times` changes an account's queue slots. It moves posts that already wait in the queue, so ask before you use it.
+   Use `publish_now` only when the user asked to publish right away. In a team that reviews posts, `review_post` with `decision: "submit"` sends a draft for approval instead. `set_queue_times` changes an account's queue slots. By default it replaces the whole week, so use `mode: "add"` or `"remove"` for a single slot. It moves posts that already wait in the queue, so ask before you use it.
+
+   To make a post repeat, schedule it for a fixed time first, then use `repeat_post`. X doesn't allow repeating posts.
 9. **Report back.** Say what was scheduled, on which account, and when, with the timezone. Say what's still a draft.
 
-To change a draft or a waiting post, use `update_post`. Only what you send changes. A scheduled or queued post goes out with your change, so ask the user first, then pass `confirm: true`; an answer with `changed: false` means nothing was changed. Published posts can't be edited here.
+To change a post that isn't published yet, use `update_post`. That includes a failed one, and `profile_id` moves a post to another account. Only what you send changes. A scheduled or queued post goes out with your change, so ask the user first, then pass `confirm: true`; an answer with `changed: false` means nothing was changed. Published posts can't be edited here.
 
 ## Times and workspaces
 
@@ -59,22 +61,24 @@ To change a draft or a waiting post, use `update_post`. Only what you send chang
 
 ## Per-network settings
 
-Each network has its own text limit and its own options. They go in `platform_content`, an object keyed by network (`facebook`, `instagram`, `linkedin`, `pinterest`, `threads`, `tiktok`, `youtube`, `bluesky`). Each post reads only the block for its own account's network, so one object can serve several accounts. X and Telegram take no options.
+Each network has its own text limit and its own options. They go in `platform_content`, an object keyed by network (`facebook`, `instagram`, `linkedin`, `pinterest`, `threads`, `tiktok`, `youtube`, `bluesky`, `discord`, `slack`, `tumblr`, `mastodon`, `wordpress`, `devto`). Each post reads only the block for its own account's network, so one object can serve several accounts. X and Telegram take no options.
 
-- **Different text per network:** `platform_content.<network>.content` replaces the caption on that network only. Use it when one caption can't fit everywhere. X allows 280 characters, Bluesky 300 and Threads 500.
+- **Different text per network:** `platform_content.<network>.content` replaces the caption on that network only. Use it when one caption can't fit everywhere. X allows 280 characters, Bluesky 300, and Threads and Mastodon 500.
 - **Pinterest** needs `settings.boardId` on every post. `get_profile_options` with `option: "boards"` lists the boards. `settings.title` and `settings.targetUrl` are optional.
 - **TikTok** needs `settings.privacyLevel` on every post. TikTok allows no default, so ask the user. `get_profile_options` with `option: "privacy_levels"` lists what that account may use.
 - **Instagram and Facebook:** `contentType` is `post` (the default), `reels` or `story`. Instagram also takes `trial reel`. A reel or story needs media.
 - **YouTube:** `settings.title` (up to 100 characters; without it the caption becomes the title), `settings.privacyStatus` and `settings.category`.
+- **Slack** needs `settings.channel` on every post. `get_profile_options` with `option: "channels"` lists the channels.
+- **WordPress and Dev.to** take articles: a `title` next to `settings`, and the body in Markdown as the caption. An article can't share a post with other networks. Dev.to also needs `settings.ai_disclosure_level` before the article can be scheduled. Ask the user which answer is true.
 - **Threads:** `settings.pollOptions`, `settings.topicTag`, `settings.replyControl` and `settings.altTexts`.
 
 The tool schema lists every field. For the limits of one account, call `get_profile_options` with `option: "limits"`. If your app can read MCP resources, `publishbuddy://networks` holds the rules for every network.
 
-A required option that's missing comes back as an error with `candidates`: the values to offer the user. Don't guess a board or a privacy level.
+A required option that's missing comes back as an error with `candidates`: the values to offer the user. Don't guess a board, a channel or a privacy level.
 
 Other fields worth knowing on `create_post`:
 
-- `comments`: follow-up comments, such as a first comment that holds the hashtags.
+- `comments`: follow-up comments, such as a first comment that holds the hashtags. Not every network has them.
 - `labels`: tags for sorting posts in the app.
 - `ai_generated`: set it to true when an attached file shows a realistic person or event made by AI. TikTok, YouTube and Instagram then show their AI label.
 - `idempotency_key`: a unique string. If a call times out and you retry with the same key and arguments, you get the first result back and no second post.
@@ -85,8 +89,10 @@ Other fields worth knowing on `create_post`:
 A post takes media by id, in `media_uuids`. There are three ways to get an id:
 
 - **Already in the library:** `list_media` finds files by name or label.
-- **A public link:** `upload_media` with `url` saves an image or video (JPEG, PNG, GIF, WebP, MP4 or QuickTime, up to 50 MB) and returns its id.
+- **A public link:** `upload_media` with `url` saves an image or video (JPEG, PNG, GIF, WebP, MP4 or QuickTime, up to 2 GB) and returns its id. A file over 50 MB comes back as `processing`. Ask `list_media` with its id in `media_ids` until it's `active`, then use it.
 - **A file on the user's computer:** see below.
+
+To label files, sort them into folders or give a video a cover, use `organize_media`. `delete_media` removes files for good, so use `organize_media` when the user only wants them out of the way.
 
 ### Sending a local file
 
@@ -116,7 +122,9 @@ Only `generate_media` spends AI credits. Posts, scheduling, uploads and analytic
 - Images and videos run in the background. You get a `generation_id`. Read the result with `get_media_generation` until `status` is `succeeded`. Its `media.id` goes in `media_uuids`. A failed generation costs nothing.
 - Leave `model` out unless the user asks for one. Pass `profile_id` so the brand's colors and voice apply.
 - You can write captions yourself for free. Use `kind: "text"` only when the user asks for it.
-- Skip `kind: "carousel"` and the `finalize_carousel` tool for now. Carousels made in Studio aren't switched on yet. For a multi-image post, attach several images to one post.
+- For a multi-image post, attach several images to one post.
+- To keep a person, pet or mascot the same from picture to picture, save them once with `create_character`. Read the user the words about rights that the preview returns, and go on only when they agree.
+- `save_template` keeps a result the user likes, so the same look can be made again.
 - `get_workspace_overview` shows the credit balance. `publishbuddy://media-models` lists the models and prices.
 
 If `generate_media` isn't in your tool list, this connection doesn't offer it. Say so, and work with the user's own media.
@@ -124,18 +132,22 @@ If `generate_media` isn't in your tool list, this connection doesn't offer it. S
 ## Looking things up
 
 - What's scheduled, what failed, what waits for approval: `list_posts` with `statuses` (`draft`, `needs_approval`, `waiting`, `publishing`, `published`, `failed`) and a date range.
-- One post in detail, including why it failed: `get_post`.
-- Analytics: `get_analytics` with `report` set to `engagement`, `profile_metrics`, `top_posts`, `best_times`, `hashtags`, `post_drivers` or `creative_brief`.
+- One post in detail, including why it failed and the team's notes on it: `get_post`. `post_note` adds a note for teammates. Notes are never published.
+- Analytics: `get_analytics` with `report` set to `engagement`, `profile_metrics`, `top_posts`, `best_times`, `hashtags`, `post_drivers`, `creative_brief` or `recommendations`.
+- Newer numbers, or a PDF to send: `start_analytics_job`. The PDF goes to the user by email and doesn't come back to you.
+- The ideas board: `list_ideas` and `manage_idea`.
+- A new workspace, a workspace's name, or the user's own name or timezone: `manage_workspace`. Only when the user asks for it.
+- A spreadsheet of posts: `import_posts_csv` reads it and returns the rows. Nothing is a post yet, so show the rows, then save them with `create_post`.
 
-Report only the numbers the tools return. An empty breakdown means the plan or the network doesn't include it. It doesn't mean zero.
+Report only the numbers the tools return. An empty breakdown or a `null` means the plan or the network doesn't include it. It doesn't mean zero.
 
-**A failed post:** read the error with `get_post` and tell the user why it failed. Fix what the error names: shorter text, say, or a reconnected account. `publish_now` re-runs a failed post, with the same two calls and the same yes from the user.
+**A failed post:** read the error with `get_post` and tell the user why it failed. Fix what the error names: shorter text with `update_post`, say, which turns the post back into a draft, or a reconnected account. `publish_now` re-runs a failed post as it is, with the same two calls and the same yes from the user.
 
-**Deleting:** `delete_post` works on drafts and posts waiting to publish, one at a time, in two calls. To pull a scheduled post back and keep it, use `schedule_post` with `mode: "unschedule"`.
+**Deleting:** `delete_post` works on posts that aren't published yet, up to 50 at a time, in two calls. With `profile_posts` it clears a whole account. Use that only when the user asks for exactly that. To pull a scheduled post back and keep it, use `schedule_post` with `mode: "unschedule"`.
 
 ## Permissions
 
-A new connection can read, draft, schedule, upload media and read analytics. Publishing right away and approving (`posts:publish`), deleting (`posts:delete`), spending AI credits (`ai:spend`) and saving preferences (`settings:write`) are extra permissions the user grants.
+A new connection can read, draft, schedule, manage the media library and read analytics. Publishing right away and approving (`posts:publish`), deleting posts and ideas (`posts:delete`), spending AI credits (`ai:spend`), and saving preferences or changing workspaces (`settings:write`) are extra permissions the user grants.
 
 If a call fails with `API_TOKEN_MISSING_SCOPE`, the message names the missing permission. Don't look for a way around it. Tell the user what it's for. They can grant it when your app asks them to sign in to PublishBuddy again, or the workspace owner can add it to the connected app.
 
