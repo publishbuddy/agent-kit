@@ -34,7 +34,7 @@ Never ask the user for an ID. Find accounts with `list_profiles`, posts with `li
 2. **Read the brand.** `get_brand_kit` (pass `profile_id`) returns the brand's voice, audience, products, keywords and emoji preference. `get_user_preferences` returns the tone and hashtag habits the user saved. Write in that voice. When the user tells you a preference to remember, save it with `save_user_preferences`.
 3. **Read the numbers.** `get_analytics` is free. `report: "top_posts"` shows what worked and `best_times` shows when the audience responds. `hashtags` ranks the tags, and `recommendations` holds what PublishBuddy suggests changing. Use them to pick the angle and the time.
 4. **Draft.** Write one version per network when the networks differ in length or style. Keep facts to what the user or the brand kit gave you. Don't invent offers, prices, dates, quotes or reviews. Ask.
-5. **Check.** `validate_post` takes the same arguments as `create_post` and saves nothing. It returns `{ valid, errors }`, and each error carries a `fix` and sometimes `candidates` to choose from. Fix every error before you save.
+5. **Check.** `validate_post` takes the same arguments as `create_post` and saves nothing. It checks the caption and the files against each network's limits, and returns `{ valid, errors }`. Each error carries a `fix` and sometimes `candidates` to choose from. Fix every error before you save.
 6. **Save the draft.** If the user wants to work from their ideas, read them with `list_ideas` and pass the `idea_id`. `create_post` with `profile_id`, or `profile_ids` for one draft per account (they share a `group_id`). If you have a good time from `best_times`, pass `suggested_publish_at` and a short `suggested_reason`. That only suggests a time the user can accept in the app. It schedules nothing.
 7. **Show and ask.** Give the user each draft: text, account, media, and the time you propose. Ask what to change and whether to schedule.
 8. **Schedule on their yes.** `schedule_post` with `confirm: true` and one `mode`:
@@ -89,7 +89,7 @@ Other fields worth knowing on `create_post`:
 A post takes media by id, in `media_uuids`. There are three ways to get an id:
 
 - **Already in the library:** `list_media` finds files by name or label.
-- **A public link:** `upload_media` with `url` saves an image or video (JPEG, PNG, GIF, WebP, MP4 or QuickTime, up to 2 GB) and returns its id. A file over 50 MB comes back as `processing`. Ask `list_media` with its id in `media_ids` until it's `active`, then use it.
+- **A public link:** `upload_media` with `url` saves an image or video (JPEG, PNG, GIF, WebP, MP4 or QuickTime, up to 2 GB) and returns its id. A file over 50 MB comes back as `processing`. Ask `list_media` with its id in `media_ids` until it's `active`, then use it. `status: "failed"` lists the imports that failed, with the reason.
 - **A file on the user's computer:** see below.
 
 To label files, sort them into folders or give a video a cover, use `organize_media`. `delete_media` removes files for good, so use `organize_media` when the user only wants them out of the way.
